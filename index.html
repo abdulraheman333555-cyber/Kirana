@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Billing Counter</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--tx:#1c1e26;--mu:#6b7080;--ac:#16a34a;--ac2:#fff;--bd:#e2e4ec;--rd:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13141a;--card:#1d1f28;--tx:#eceef5;--mu:#9a9fb0;--bd:#2d303c;--ac:#22c55e;--ac2:#06220f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13141a;--card:#1d1f28;--tx:#eceef5;--mu:#9a9fb0;--bd:#2d303c;--ac:#22c55e;--ac2:#06220f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:760px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:4px 0 12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.r{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px;min-width:0}
+button{padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--ac2);font-weight:600;font-size:15px;cursor:pointer}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button.d{background:none;color:var(--rd);padding:4px 8px}
+.f{flex:1}
+video{width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:cover}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 4px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+td.n{white-space:normal}
+.q button{padding:2px 9px}
+.t{display:flex;justify-content:space-between;padding:4px 0}
+.big{font-size:22px;font-weight:700}
+.mu{color:var(--mu);font-size:13px}
+#m{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#m>div{background:#fff;color:#000;border-radius:10px;padding:16px;width:100%;max-width:360px;max-height:90%;overflow:auto;font-family:monospace;font-size:13px}
+#m td,#m th{border-bottom:1px dashed #999;padding:4px 2px}
+@media print{body *{visibility:hidden}#m,#m *{visibility:visible}#m{position:absolute;background:none;display:block}.np{display:none}}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>🧾 Billing Counter</h1>
+<div class="c"><div class="r"><input id="sn" class="f" placeholder="Dukaan / Restaurant ka naam"><select id="stp"><option>Kirana</option><option>Restaurant</option><option>General Store</option></select><input id="gs" type="number" placeholder="GST %" style="width:80px" inputmode="decimal"></div><div id="tbl" style="margin-top:8px;display:none"><input id="tn" placeholder="Table / Token no."></div></div>
+
+<div class="c">
+<div class="r"><button id="sb" class="f">📷 Barcode Scan Karo</button><button class="g" id="tb">🏷️ Products</button></div>
+<div id="cam" style="display:none;margin-top:10px"><video id="v" playsinline muted></video><div class="mu" id="cs">Barcode camera ke saamne rakho…</div><button class="g" id="st" style="margin-top:6px">Band karo</button></div>
+<div class="r" style="margin-top:10px"><input id="bc" class="f" placeholder="Barcode number likho" inputmode="numeric"><button id="ba">Add</button></div>
+</div>
+
+<div class="c" id="nf" style="display:none">
+<b>Naya product</b> <span class="mu">(pehli baar scan hua, ek baar save karo)</span>
+<div class="r" style="margin-top:8px"><input id="nb" placeholder="Barcode" class="f"><input id="nn" placeholder="Naam (jaise Kurkure)" class="f"><input id="np" placeholder="Price ₹" type="number" inputmode="decimal" style="width:100px"><button id="ns">Save + Add</button></div>
+</div>
+
+<div class="c"><b>⚡ Quick Menu</b> <span class="mu">tap karke add</span><div id="qm" class="r" style="margin-top:8px"></div></div>
+<div class="c" id="pl" style="display:none"><b>Saved Products</b>
+<div class="r" style="margin:8px 0"><input id="pb" placeholder="Barcode (khaali = apna barcode ban jayega)" class="f"><input id="pn" placeholder="Naam" class="f"><input id="pr" placeholder="₹" type="number" style="width:80px"><button id="ps">Save</button></div>
+<textarea id="bk" rows="3" style="width:100%" placeholder="Backup / Restore text"></textarea><div class="r" style="margin:6px 0"><button class="g" id="ex">Backup dikhao</button><button class="g" id="im">Restore karo</button></div><div class="sc"><table id="pt"></table></div></div>
+
+<div class="c">
+<div class="r"><input id="mn" placeholder="Bina barcode item" class="f"><input id="mp" placeholder="₹" type="number" inputmode="decimal" style="width:80px"><button class="g" id="ma">+ Add</button></div>
+</div>
+
+<div class="c">
+<div class="sc"><table id="ct"></table></div>
+<div id="em" class="mu" style="padding:12px 0">Abhi koi item nahi. Scan karo ya add karo.</div>
+<div class="t"><span>Subtotal</span><span id="sub">₹0.00</span></div>
+<div class="t"><span>Discount % <input id="dc" type="number" value="0" style="width:70px;padding:4px"></span><span id="dv">-₹0.00</span></div>
+<div class="t"><span>GST</span><span id="gv">₹0.00</span></div>
+<div class="t big"><span>Total</span><span id="gt">₹0.00</span></div>
+<div class="r" style="margin-top:8px"><button class="f" id="gb">Bill Banao</button><button class="g" id="cl">Clear</button></div>
+</div>
+</div>
+
+<div id="m"><div id="bill"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let prods={},cart=[],stream=null,det=null,zx=null,last='',lastT=0,inv=0;
+try{prods=JSON.parse(localStorage.getItem('prods')||'{}')}catch(e){}
+const sv=()=>{try{localStorage.setItem('prods',JSON.stringify(prods))}catch(e){}};
+const rs=n=>'₹'+n.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=900;o.start();setTimeout(()=>{o.stop();a.close()},120)}catch(e){}}
+
+function addCode(code){
+  code=String(code).trim();if(!code)return;
+  const p=prods[code];
+  if(p){addItem(code,p.name,p.price);$('nf').style.display='none'}
+  else{$('nf').style.display='block';$('nb').value=code;$('nn').value='';$('np').value='';$('nn').focus()}
+}
+function addItem(code,name,price){
+  const it=cart.find(i=>i.code===code&&code);
+  if(it)it.qty++;else cart.push({code,name,price,qty:1});
+  render();
+}
+function render(){
+  const t=$('ct');
+  t.innerHTML=cart.length?'<tr><th>Item</th><th>₹</th><th>Qty</th><th>Total</th><th></th></tr>'+cart.map((i,x)=>`<tr><td class="n">${esc(i.name)}</td><td>${i.price}</td><td class="q"><button class="g" onclick="qt(${x},-1)">−</button> <input type="number" step="any" value="${i.qty}" style="width:64px;padding:4px" onchange="sq(${x},this.value)"> <button class="g" onclick="qt(${x},1)">+</button></td><td>${(i.price*i.qty).toFixed(2)}</td><td><button class="d" onclick="rm(${x})">✕</button></td></tr>`).join(''):'';
+  $('em').style.display=cart.length?'none':'block';
+  const s=cart.reduce((a,i)=>a+i.price*i.qty,0),d=s*(parseFloat($('dc').value)||0)/100;
+  $('sub').textContent=rs(s);$('dv').textContent='-'+rs(d);const g=(s-d)*(parseFloat($('gs').value)||0)/100;$('gv').textContent=rs(g);$('gt').textContent=rs(s-d+g);
+}
+window.qt=(x,d)=>{cart[x].qty+=d;if(cart[x].qty<1)cart.splice(x,1);render()};
+window.rm=x=>{cart.splice(x,1);render()};
+window.sq=(x,v)=>{v=parseFloat(v);if(v>0)cart[x].qty=v;else cart.splice(x,1);render()};
+function plist(){
+  const k=Object.keys(prods);
+  $('pt').innerHTML=k.length?'<tr><th>Barcode</th><th>Naam</th><th>₹</th><th></th></tr>'+k.map(c=>`<tr><td>${esc(c)}</td><td class="n">${esc(prods[c].name)}</td><td>${prods[c].price}</td><td><button class="g" data-c="${esc(c)}" onclick="lb(this.dataset.c)">🏷️</button><button class="d" data-c="${esc(c)}" onclick="dp(this.dataset.c)">✕</button></td></tr>`).join(''):'<tr><td class="mu">Koi product save nahi hai.</td></tr>';
+}
+window.dp=c=>{delete prods[c];sv();plist();qm()};
+
+$('ps').onclick=()=>{const n=$('pn').value.trim(),p=parseFloat($('pr').value);let c=$('pb').value.trim();if(!n||!(p>=0)){alert('Naam aur price bharo');return}let auto=false;if(!c){auto=true;do{const d='2'+String(Math.floor(Math.random()*1e11)).padStart(11,'0');c=d+chk(d)}while(prods[c])}prods[c]={name:n,price:p};sv();plist();qm();['pb','pn','pr'].forEach(i=>$(i).value='');if(auto)lb(c)};
+$('ex').onclick=()=>{$('bk').value=JSON.stringify(prods)};
+$('im').onclick=()=>{try{Object.assign(prods,JSON.parse($('bk').value));sv();plist();qm();alert('Restore ho gaya')}catch(e){alert('Text sahi nahi hai')}};
+function qm(){const k=Object.keys(prods);$('qm').innerHTML=k.length?k.map(c=>`<button class="g" data-c="${esc(c)}" onclick="addCode(this.dataset.c)">${esc(prods[c].name)} · ₹${prods[c].price}</button>`).join(''):'<span class="mu">Products save karoge to yahan button ban jayenge.</span>'}
+$('ba').onclick=()=>{addCode($('bc').value);$('bc').value=''};
+$('bc').onkeydown=e=>{if(e.key==='Enter')$('ba').click()};
+$('ns').onclick=()=>{
+  const c=$('nb').value.trim(),n=$('nn').value.trim(),p=parseFloat($('np').value);
+  if(!c||!n||!(p>=0)){alert('Barcode, naam aur price bharo');return}
+  prods[c]={name:n,price:p};sv();addItem(c,n,p);$('nf').style.display='none';plist();qm();
+};
+$('ma').onclick=()=>{
+  const n=$('mn').value.trim(),p=parseFloat($('mp').value);
+  if(!n||!(p>=0)){alert('Naam aur price bharo');return}
+  cart.push({code:'',name:n,price:p,qty:1});$('mn').value='';$('mp').value='';render();
+};
+$('dc').oninput=render;
+$('tb').onclick=()=>{const p=$('pl');p.style.display=p.style.display==='none'?'block':'none';plist()};
+$('cl').onclick=()=>{if(!cart.length||confirm('Poora bill clear karein?')){cart=[];render()}};
+
+function onCode(c){
+  const n=Date.now();
+  if(c===last&&n-lastT<2000)return;
+  last=c;lastT=n;beep();$('cs').textContent='Scan hua: '+c;addCode(c);
+}
+async function start(){
+  try{
+    $('cam').style.display='block';
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('v');v.srcObject=stream;await v.play();
+    if('BarcodeDetector' in window){
+      det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
+      inv=setInterval(async()=>{try{const r=await det.detect(v);if(r.length)onCode(r[0].rawValue)}catch(e){}},300);
+    }else if(window.ZXing){
+      zx=new ZXing.BrowserMultiFormatReader();
+      zx.decodeFromVideoElement(v,(r)=>{if(r)onCode(r.getText())});
+    }else $('cs').textContent='Scanner support nahi, barcode number type karo.';
+  }catch(e){
+    $('cs').textContent='Camera nahi chala. Permission allow karo ya number type karo.';
+  }
+}
+function stop(){
+  clearInterval(inv);
+  try{zx&&zx.reset()}catch(e){}
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;$('cam').style.display='none';
+}
+$('sb').onclick=()=>stream?stop():start();
+$('st').onclick=stop;
+
+$('gb').onclick=()=>{
+  if(!cart.length){alert('Pehle item add karo');return}
+  const s=cart.reduce((a,i)=>a+i.price*i.qty,0),d=s*(parseFloat($('dc').value)||0)/100,g=(s-d)*(parseFloat($('gs').value)||0)/100,now=new Date();
+  $('bill').innerHTML=`<div style="text-align:center"><b style="font-size:16px">${esc(sh.n||'MERI DUKAAN')}</b><br>${$('tn').value&&sh.t==='Restaurant'?'Table/Token: '+esc($('tn').value)+'<br>':''}${now.toLocaleString('en-IN')}<br>Bill #${now.getTime().toString().slice(-6)}</div><hr>
+  <table style="width:100%"><tr><th align="left">Item</th><th>Qty</th><th align="right">Amt</th></tr>${cart.map(i=>`<tr><td>${esc(i.name)}<br>@${i.price}</td><td align="center">${i.qty}</td><td align="right">${(i.price*i.qty).toFixed(2)}</td></tr>`).join('')}</table><hr>
+  <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${rs(s)}</span></div>
+  <div style="display:flex;justify-content:space-between"><span>Discount</span><span>-${rs(d)}</span></div>
+  <div style="display:flex;justify-content:space-between"><span>GST</span><span>${rs(g)}</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:16px"><b>TOTAL</b><b>${rs(s-d+g)}</b></div><hr>
+  <div style="text-align:center">Dhanyavaad! Phir aaiyega 🙏</div>
+  <div class="np r" style="margin-top:12px"><button class="f" onclick="window.print()">🖨️ Print</button><button class="g" onclick="$('m').style.display='none'">Band</button><button class="g" onclick="cart=[];render();$('m').style.display='none'">Naya Bill</button></div>`;
+  $('m').style.display='flex';
+};
+const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],PA=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+const iv=s=>s.replace(/./g,x=>x==='1'?'0':'1');
+const chk=d=>{let s=0;for(let i=0;i<12;i++)s+=d[i]*(i%2?3:1);return (10-s%10)%10};
+function ean(c){
+  let b='101';const p=PA[c[0]];
+  for(let i=1;i<7;i++){const s=L[c[i]];b+=p[i-1]==='L'?s:iv(s).split('').reverse().join('')}
+  b+='01010';for(let i=7;i<13;i++)b+=iv(L[c[i]]);b+='101';
+  let r='';for(let i=0;i<95;i++)if(b[i]==='1')r+=`<rect x="${i+9}" y="4" width="1" height="46"/>`;
+  return `<svg viewBox="0 0 113 66" shape-rendering="crispEdges" style="width:100%;max-width:300px"><rect width="113" height="66" fill="#fff"/><g fill="#000">${r}</g><text x="56.5" y="62" font-size="9" text-anchor="middle" font-family="monospace" fill="#000">${c}</text></svg>`;
+}
+window.lb=c=>{
+  const p=prods[c];if(!p)return;
+  $('bill').innerHTML=`<div style="text-align:center"><b>${esc(p.name)}</b> — ₹${p.price}<br>${/^\d{13}$/.test(c)?ean(c):'<div style="padding:12px">'+esc(c)+'<br><small>(Ye barcode packet par pehle se hai, label ki zaroorat nahi)</small></div>'}</div><div class="np r" style="margin-top:12px"><button class="f" onclick="window.print()">🖨️ Print</button><button class="g" onclick="$('m').style.display='none'">Band</button></div>`;
+  $('m').style.display='flex';
+};
+let sh={};try{sh=JSON.parse(localStorage.getItem('shop')||'{}')}catch(e){}
+$('sn').value=sh.n||'';$('stp').value=sh.t||'Kirana';$('gs').value=sh.g||'';
+function ss(){sh={n:$('sn').value,t:$('stp').value,g:$('gs').value};try{localStorage.setItem('shop',JSON.stringify(sh))}catch(e){}$('tbl').style.display=sh.t==='Restaurant'?'block':'none';render()}
+['sn','stp','gs'].forEach(i=>$(i).oninput=ss);ss();qm();
+</script>
+</body>
+</html>
